@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tona linah Boutique</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    /* =========================================
+       CSS VARIABLES & RESET
+    ========================================= */
+    :root {
+      --cream:   #f5f0e8;
+      --warm:    #ede7d9;
+      --sand:    #c9b89a;
+      --noir:    #1a1611;
+      --dark:    #2e2820;
+      --muted:   #8a7d6b;
+      --accent:  #c4a882;
+      --rose:    #c8907a;
+      --white:   #fdfcf9;
+      --border:  rgba(26,22,17,0.12);
+      --display: 'Cormorant Garamond', Georgia, serif;
+      --body:    'Jost', sans-serif;
+      --radius:  2px;
+      --ease:    cubic-bezier(.4,0,.2,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background: var(--cream);
+      color: var(--noir);
+      font-family: var(--body);
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+      cursor: none;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    ul { list-style: none; }
+
+    /* Custom Cursor */
+    .cursor {
+      position: fixed;
+      width: 8px; height: 8px;
+      background: var(--noir);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: transform 0.05s, width 0.3s, height 0.3s, background 0.3s;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 32px; height: 32px;
+      border: 1px solid var(--noir);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: transform 0.15s var(--ease), width 0.4s var(--ease), height 0.4s var(--ease), opacity 0.3s;
+    }
+    body:has(a:hover) .cursor-ring,
+    body:has(button:hover) .cursor-ring { width: 48px; height: 48px; opacity: 0.4; }
+
+    @media (pointer: coarse) {
+      .cursor, .cursor-ring { display: none; }
+      body { cursor: auto; }
+    }
+
+    /* =========================================
+       UTILITIES
+    ========================================= */
+    .container { width: min(1160px, 90vw); margin: 0 auto; }
+    .section { padding: 110px 0; }
+    .label {
+      display: inline-block;
+      font-family: var(--body);
+      font-size: 0.68rem;
+      font-weight: 400;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .title {
+      font-family: var(--display);
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      color: var(--noir);
+      margin-bottom: 20px;
+    }
+    .title em { font-style: italic; }
+    .subtitle {
+      font-size: 0.93rem;
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.8;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 32px;
+      font-family: var(--body);
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.35s var(--ease);
+      border: none;
+    }
+    .btn-dark {
+      background: var(--noir);
+      color: var(--white);
+    }
+    .btn-dark:hover { background: var(--dark); transform: translateY(-2px); }
+    .btn-outline {
+      background: transparent;
+      color: var(--noir);
+      border: 1px solid var(--noir);
+    }
+    .btn-outline:hover { background: var(--noir); color: var(--white); }
+    .divider {
+      display: block;
+      width: 40px; height: 1px;
+      background: var(--sand);
+      margin: 24px 0;
+    }
+
+    /* =========================================
+       SCROLL REVEAL
+    ========================================= */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+    .reveal.up { transform: translateY(30px); }
+    .reveal.left { transform: translateX(-30px); }
+    .reveal.right { transform: translateX(30px); }
+    .reveal.visible { opacity: 1; transform: none; }
+    [data-delay="1"] { transition-delay: 0.1s; }
+    [data-delay="2"] { transition-delay: 0.2s; }
+    [data-delay="3"] { transition-delay: 0.3s; }
+    [data-delay="4"] { transition-delay: 0.4s; }
+    [data-delay="5"] { transition-delay: 0.5s; }
+
+    /* =========================================
+       ANNOUNCEMENT BAR
+    ========================================= */
+    .announcement {
+      background: var(--noir);
+      color: var(--cream);
+      text-align: center;
+      padding: 10px 20px;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    /* =========================================
+       NAVIGATION
+    ========================================= */
+    #navbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: var(--cream);
+      border-bottom: 1px solid var(--border);
+      transition: box-shadow 0.4s var(--ease);
+    }
+    #navbar.scrolled { box-shadow: 0 4px 30px rgba(26,22,17,0.08); }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+    }
+    .nav-logo {
+      font-family: var(--display);
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--noir);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+    }
+    .nav-links a {
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color 0.3s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0;
+      width: 0; height: 1px;
+      background: var(--noir);
+      transition: width 0.35s var(--ease);
+    }
+    .nav-links a:hover { color: var(--noir); }
+    .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+    .nav-links a.active { color: var(--noir); }
+    .nav-cta {
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      background: var(--noir);
+      color: var(--cream);
+      padding: 10px 22px;
+      transition: background 0.3s;
+    }
+    .nav-cta:hover { background: var(--dark); }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      padding: 4px;
+      background: none;
+      border: none;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px; height: 1px;
+      background: var(--noir);
+      transition: transform 0.4s var(--ease), opacity 0.3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Mobile drawer */
+    .mobile-nav {
+      position: fixed;
+      inset: 0;
+      background: var(--cream);
+      z-index: 850;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+      transform: translateX(100%);
+      transition: transform 0.5s var(--ease);
+    }
+    .mobile-nav.open { transform: translateX(0); }
+    .mobile-nav a {
+      font-family: var(--display);
+      font-size: 2.4rem;
+      font-weight: 300;
+      color: var(--muted);
+      transition: color 0.3s;
+    }
+    .mobile-nav a:hover { color: var(--noir); }
+    .mobile-close {
+      position: absolute;
+      top: 24px; right: 24px;
+      font-size: 1.6rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--noir);
+    }
+
+    /* =========================================
+       HERO
+    ========================================= */
+    #hero {
+      min-height: calc(100vh - 105px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+    .hero-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 80px 60px 80px 0;
+    }
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .hero-eyebrow span { font-family: var(--body); font-size: 0.68rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); }
+    .hero-eyebrow::before { content: ''; display: block; width: 30px; height: 1px; background: var(--sand); }
+    .hero-title {
+      font-family: var(--display);
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--noir);
+      margin-bottom: 28px;
+    }
+    .hero-title em { font-style: italic; color: var(--rose); }
+    .hero-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      max-width: 400px;
+      line-height: 1.85;
+      margin-bottom: 44px;
+    }
+    .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+    .hero-img {
+      position: relative;
+      overflow: hidden;
+      background: var(--warm);
+    }
+    .hero-img-inner {
+      width: 100%; height: 100%;
+      background: linear-gradient(160deg, #e8dfd0 0%, #d4c5b0 40%, #c2aa8f 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 16px;
+    }
+    .hero-img-icon { font-size: 5rem; opacity: 0.5; }
+    .hero-img-tag {
+      font-family: var(--display);
+      font-style: italic;
+      font-size: 1.4rem;
+      color: var(--dark);
+      opacity: 0.6;
+    }
+    .hero-scroll {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 56px;
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .scroll-line { width: 40px; height: 1px; background: var(--sand); animation: scrollAnim 2s ease-in-out infinite; }
+    @keyframes scrollAnim { 0%,100%{width:40px} 50%{width:20px} }
+
+    /* =========================================
+       ABOUT
+    ========================================= */
+    #about { background: var(--white); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 90px;
+      align-items: center;
+    }
+    .about-img-wrap {
+      position: relative;
+      aspect-ratio: 3/4;
+      background: var(--warm);
+      overflow: hidden;
+    }
+    .about-img-inner {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #e0d4c3 0%, #c9b89a 100%);
+      display: flex; align-items: center; justify-content: center; flex-direction: column;
+      gap: 12px;
+    }
+    .about-img-inner span { font-size: 4rem; opacity: 0.4; }
+    .about-quote-badge {
+      position: absolute;
+      bottom: 32px; right: -24px;
+      background: var(--noir);
+      color: var(--cream);
+      padding: 20px 24px;
+      max-width: 220px;
+    }
+    .about-quote-badge p {
+      font-family: var(--display);
+      font-style: italic;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .about-quote-badge cite {
+      display: block;
+      margin-top: 8px;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--sand);
+    }
+    .about-pillars { margin-top: 36px; display: flex; flex-direction: column; gap: 0; }
+    .about-pillar {
+      display: flex;
+      gap: 20px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .about-pillar:first-child { border-top: 1px solid var(--border); }
+    .pillar-num {
+      font-family: var(--display);
+      font-size: 1.5rem;
+      color: var(--sand);
+      font-weight: 300;
+      min-width: 36px;
+    }
+    .pillar-title { font-size: 0.9rem; font-weight: 400; letter-spacing: 0.05em; color: var(--noir); margin-bottom: 4px; }
+    .pillar-desc { font-size: 0.83rem; color: var(--muted); }
+
+    /* =========================================
+       PRODUCTS / SERVICES
+    ========================================= */
+    #products { }
+    .products-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 56px; flex-wrap: wrap; gap: 20px; }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+    .product-card {
+      cursor: pointer;
+      group: true;
+    }
+    .product-img {
+      aspect-ratio: 3/4;
+      background: var(--warm);
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 16px;
+    }
+    .product-img-inner {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center; flex-direction: column;
+      gap: 10px;
+      transition: transform 0.6s var(--ease);
+    }
+    .product-card:hover .product-img-inner { transform: scale(1.04); }
+    .product-img-inner span { font-size: 3rem; opacity: 0.5; }
+    .product-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(26,22,17,0);
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.4s var(--ease);
+    }
+    .product-card:hover .product-overlay { background: rgba(26,22,17,0.18); }
+    .product-overlay-btn {
+      opacity: 0; transform: translateY(10px);
+      font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase;
+      background: var(--white); color: var(--noir);
+      padding: 10px 20px;
+      transition: opacity 0.3s, transform 0.3s var(--ease);
+      border: none; cursor: pointer;
+    }
+    .product-card:hover .product-overlay-btn { opacity: 1; transform: translateY(0); }
+    .product-tag { font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+    .product-name { font-family: var(--display); font-size: 1.1rem; font-weight: 400; margin: 4px 0; }
+    .product-price { font-size: 0.85rem; color: var(--dark); font-weight: 400; }
+    .product-colors { display: flex; gap: 6px; margin-top: 8px; }
+    .color-swatch { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid transparent; cursor: pointer; transition: border-color 0.2s; }
+    .color-swatch:hover { border-color: var(--noir); }
+    /* card backgrounds */
+    .product-card:nth-child(1) .product-img-inner { background: linear-gradient(135deg,#e8e0d5,#d6c9b8); }
+    .product-card:nth-child(2) .product-img-inner { background: linear-gradient(135deg,#ddd3c6,#c9bba8); }
+    .product-card:nth-child(3) .product-img-inner { background: linear-gradient(135deg,#e4dbd0,#d0c2af); }
+    .product-card:nth-child(4) .product-img-inner { background: linear-gradient(135deg,#dfd6cc,#ccbfb0); }
+    .product-card:nth-child(5) .product-img-inner { background: linear-gradient(135deg,#e6ddd2,#d3c6b5); }
+    .product-card:nth-child(6) .product-img-inner { background: linear-gradient(135deg,#e2d8cd,#cfc2b2); }
+    .product-card:nth-child(7) .product-img-inner { background: linear-gradient(135deg,#ded5cb,#cbbead); }
+    .product-card:nth-child(8) .product-img-inner { background: linear-gradient(135deg,#e0d7cc,#d1c4b4); }
+
+    /* =========================================
+       GALLERY / CAROUSEL
+    ========================================= */
+    #gallery { background: var(--noir); color: var(--cream); }
+    #gallery .label { color: var(--sand); }
+    #gallery .title { color: var(--cream); }
+    .carousel-wrap { position: relative; margin-top: 48px; }
+    .carousel-track-outer { overflow: hidden; }
+    .carousel-track {
+      display: flex;
+      transition: transform 0.7s var(--ease);
+    }
+    .carousel-slide {
+      min-width: calc(33.333% - 16px);
+      margin-right: 24px;
+      aspect-ratio: 2/3;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .slide-bg {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center; flex-direction: column;
+      gap: 12px;
+      transition: transform 0.6s var(--ease);
+    }
+    .carousel-slide:hover .slide-bg { transform: scale(1.05); }
+    .slide-bg span { font-size: 4rem; opacity: 0.4; }
+    .slide-label {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 24px;
+      background: linear-gradient(transparent, rgba(10,8,5,0.8));
+      color: var(--cream);
+    }
+    .slide-label p { font-family: var(--display); font-size: 1.2rem; font-style: italic; }
+    .slide-label small { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sand); }
+
+    .slide-bg-1 { background: linear-gradient(160deg,#2a2520,#1a1611); }
+    .slide-bg-2 { background: linear-gradient(160deg,#312b24,#201c17); }
+    .slide-bg-3 { background: linear-gradient(160deg,#282319,#19160f); }
+    .slide-bg-4 { background: linear-gradient(160deg,#2e2820,#1c1814); }
+    .slide-bg-5 { background: linear-gradient(160deg,#2b261e,#1b1813); }
+    .slide-bg-6 { background: linear-gradient(160deg,#2d2822,#1d1a15); }
+
+    .carousel-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 32px;
+      justify-content: flex-end;
+    }
+    .c-btn {
+      width: 48px; height: 48px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: transparent;
+      color: var(--cream);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .c-btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.4); }
+    .c-dots { display: flex; gap: 6px; align-items: center; margin-right: auto; }
+    .c-dot {
+      width: 20px; height: 1px;
+      background: rgba(255,255,255,0.3);
+      cursor: pointer; border: none;
+      transition: background 0.3s, width 0.3s;
+      padding: 0;
+    }
+    .c-dot.active { background: var(--cream); width: 40px; }
+
+    /* =========================================
+       TESTIMONIALS
+    ========================================= */
+    #testimonials { background: var(--warm); }
+    .testimonials-head { text-align: center; margin-bottom: 60px; }
+    .testimonials-head .subtitle { margin: 0 auto; }
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+    .testi-card {
+      background: var(--white);
+      padding: 36px;
+      position: relative;
+    }
+    .testi-quote {
+      font-family: var(--display);
+      font-size: 3rem;
+      color: var(--sand);
+      line-height: 0.5;
+      margin-bottom: 20px;
+      display: block;
+    }
+    .testi-text {
+      font-family: var(--display);
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--dark);
+      line-height: 1.75;
+      margin-bottom: 24px;
+    }
+    .testi-author { display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--border); padding-top: 20px; }
+    .testi-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--display);
+      font-size: 1rem;
+      color: var(--white);
+    }
+    .testi-name { font-size: 0.85rem; font-weight: 400; color: var(--noir); }
+    .testi-role { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.1em; }
+    .testi-stars { color: var(--rose); font-size: 0.75rem; margin-bottom: 4px; }
+
+    /* =========================================
+       CONTACT
+    ========================================= */
+    #contact { background: var(--white); }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 90px; align-items: start; }
+    .contact-info { }
+    .contact-details { margin-top: 40px; display: flex; flex-direction: column; gap: 24px; }
+    .contact-detail { display: flex; gap: 16px; align-items: flex-start; }
+    .cd-icon { font-size: 1.1rem; margin-top: 2px; flex-shrink: 0; }
+    .cd-label { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+    .cd-value { font-size: 0.9rem; color: var(--noir); }
+
+    /* Form */
+    .form-wrap { }
+    .form-heading { font-family: var(--display); font-size: 1.6rem; font-weight: 400; font-style: italic; margin-bottom: 32px; color: var(--noir); }
+    .form-group { margin-bottom: 22px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      font-family: var(--body);
+      font-size: 0.9rem;
+      font-weight: 300;
+      color: var(--noir);
+      outline: none;
+      transition: border-color 0.3s;
+      border-radius: 0;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus { border-color: var(--noir); }
+    .form-group input.error,
+    .form-group textarea.error { border-color: var(--rose); }
+    .form-group textarea { resize: none; min-height: 100px; }
+    .form-group select { cursor: pointer; }
+    .field-err {
+      display: none;
+      font-size: 0.72rem;
+      color: var(--rose);
+      margin-top: 4px;
+    }
+    .field-err.show { display: block; }
+    .form-submit { margin-top: 12px; width: 100%; justify-content: center; }
+    .form-success {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+      font-family: var(--display);
+      font-style: italic;
+      font-size: 1.4rem;
+      color: var(--noir);
+    }
+    .form-success.show { display: block; }
+
+    /* =========================================
+       FOOTER
+    ========================================= */
+    footer {
+      background: var(--noir);
+      color: var(--cream);
+      padding: 60px 0 36px;
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 48px;
+      padding-bottom: 48px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .footer-brand .nav-logo { font-size: 1.5rem; color: var(--cream); }
+    .footer-brand p { font-size: 0.83rem; color: rgba(255,255,255,0.45); margin-top: 16px; max-width: 220px; line-height: 1.75; }
+    .footer-col h4 { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sand); margin-bottom: 18px; }
+    .footer-col ul { display: flex; flex-direction: column; gap: 10px; }
+    .footer-col ul a { font-size: 0.85rem; color: rgba(255,255,255,0.5); transition: color 0.3s; }
+    .footer-col ul a:hover { color: var(--cream); }
+    .footer-bottom {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 28px; flex-wrap: wrap; gap: 12px;
+    }
+    .footer-bottom p { font-size: 0.75rem; color: rgba(255,255,255,0.3); }
+
+    /* =========================================
+       BACK TO TOP
+    ========================================= */
+    #btt {
+      position: fixed;
+      bottom: 32px; right: 32px;
+      width: 44px; height: 44px;
+      background: var(--noir);
+      color: var(--cream);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      cursor: pointer;
+      opacity: 0; pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.35s, transform 0.35s;
+      border: none;
+      z-index: 500;
+    }
+    #btt.show { opacity: 1; pointer-events: all; transform: translateY(0); }
+    #btt:hover { background: var(--dark); }
+
+    /* =========================================
+       RESPONSIVE
+    ========================================= */
+    @media (max-width: 1100px) {
+      .products-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 900px) {
+      #hero { grid-template-columns: 1fr; min-height: auto; }
+      .hero-img { display: none; }
+      .hero-text { padding: 80px 0 60px; }
+      .about-grid { grid-template-columns: 1fr; }
+      .about-img-wrap { display: none; }
+      .contact-grid { grid-template-columns: 1fr; gap: 48px; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .testimonials-grid { grid-template-columns: 1fr; }
+      .carousel-slide { min-width: calc(50% - 12px); }
+    }
+    @media (max-width: 768px) {
+      .section { padding: 72px 0; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .products-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      .form-row { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; gap: 32px; }
+      #btt { bottom: 20px; right: 20px; }
+    }
+    @media (max-width: 480px) {
+      .hero-title { font-size: 2.8rem; }
+      .hero-actions { flex-direction: column; }
+      .hero-actions .btn { width: 100%; justify-content: center; }
+      .products-grid { grid-template-columns: 1fr; }
+      .carousel-slide { min-width: calc(100% - 0px); margin-right: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Announcement Bar -->
+  <div class="announcement">Free shipping on orders over $150 · New Spring Collection Now Available</div>
+
+  <!-- ==============================
+       NAVIGATION
+  ============================== -->
+  <nav id="navbar">
+    <div class="container nav-inner">
+      <a href="#hero" class="nav-logo">Tona linah🎀</a>
+      <ul class="nav-links">
+        <li><a href="#about">Story</a></li>
+        <li><a href="#products">Collection</a></li>
+        <li><a href="#gallery">Lookbook</a></li>
+        <li><a href="#testimonials">Reviews</a></li>
+        <li><a href="#contact" class="nav-cta">Book a Visit</a></li>
+      </ul>
+      <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile nav drawer -->
+  <div class="mobile-nav" id="mobileNav" role="dialog" aria-modal="true">
+    <button class="mobile-close" id="mobileClose" aria-label="Close menu">✕</button>
+    <a href="#about" class="mob-link">Our Story</a>
+    <a href="#products" class="mob-link">Collection</a>
+    <a href="#gallery" class="mob-link">Lookbook</a>
+    <a href="#testimonials" class="mob-link">Reviews</a>
+    <a href="#contact" class="mob-link">Contact</a>
+  </div>
+
+  <!-- ==============================
+       HERO
+  ============================== -->
+  <section id="hero">
+    <div class="container" style="display:contents">
+      <div class="hero-text container reveal up">
+        <div class="hero-eyebrow"><span>Spring / Summer 2026</span></div>
+        <h1 class="hero-title">
+          Dressed in<br><em>quiet luxury,</em><br>worn by you.
+        </h1>
+        <p class="hero-desc">
+          Tona linah is a curated boutique for women who appreciate refined simplicity — timeless pieces crafted from the finest natural fabrics.
+        </p>
+        <div class="hero-actions">
+          <a href="#products" class="btn btn-dark">Shop the Collection →</a>
+          <a href="#about" class="btn btn-outline">Our Story</a>
+        </div>
+        <div class="hero-scroll">
+          <div class="scroll-line"></div>
+          <span>Scroll to explore</span>
+        </div>
+      </div>
+      <div class="hero-img">
+        <div class="hero-img-inner">
+          <div class="hero-img-icon">👗</div>
+          <div class="hero-img-tag">Spring Collection 2026</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==============================
+       ABOUT
+  ============================== -->
+  <section id="about" class="section">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-visual reveal left">
+          <div class="about-img-wrap">
+            <div class="about-img-inner">
+              <span>🪡</span>
+            </div>
+            <div class="about-quote-badge">
+              <p>"Fashion is not something that exists in dresses only."</p>
+              <cite>— Coco Chanel</cite>
+            </div>
+          </div>
+        </div>
+        <div class="reveal right">
+          <span class="label">Our Story</span>
+          <h2 class="title">Born from a love of <em>thoughtful</em> dressing</h2>
+          <span class="divider"></span>
+          <p class="subtitle">
+            Founded in 2019 in Rwanda, Tona linah began as a passion project — a search for clothing that felt both beautiful and honest. Every piece in our collection is ethically sourced, slow-made, and designed to last seasons, not trends.
+          </p>
+          <div class="about-pillars">
+            <div class="about-pillar" data-delay="1">
+              <div class="pillar-num">01</div>
+              <div>
+                <div class="pillar-title">Sustainably Sourced</div>
+                <div class="pillar-desc">Every fabric is chosen with care — linen, silk, and organic cotton from certified suppliers.</div>
+              </div>
+            </div>
+            <div class="about-pillar" data-delay="2">
+              <div class="pillar-num">02</div>
+              <div>
+                <div class="pillar-title">Artisan Crafted</div>
+                <div class="pillar-desc">Each garment is made by skilled artisans in small batches, never mass-produced.</div>
+              </div>
+            </div>
+            <div class="about-pillar" data-delay="3">
+              <div class="pillar-num">03</div>
+              <div>
+                <div class="pillar-title">Timeless Design</div>
+                <div class="pillar-desc">We design for longevity — pieces you'll reach for again and again, year after year.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==============================
+       PRODUCTS
+  ============================== -->
+  <section id="products" class="section" style="background:var(--cream)">
+    <div class="container">
+      <div class="products-head">
+        <div>
+          <span class="label">The Collection</span>
+          <h2 class="title">Spring <em>Essentials</em></h2>
+        </div>
+        <a href="#contact" class="btn btn-outline reveal up">View All Pieces</a>
+      </div>
+      <div class="products-grid">
+        <div class="product-card reveal up" data-delay="1">
+          <div class="product-img">
+            <div class="product-img-inner"><span>👔</span></div>
+            <div class="product-overlay"><button class="product-overlay-btn">Quick View</button></div>
+          </div>
+          <div class="product-tag">Tops</div>
+          <div class="product-name">Linen Wrap Blouse</div>
+          <div class="product-price">$148</div>
+          <div class="product-colors">
+            <div class="color-swatch" style="background:#d4c5b0" title="Sand"></div>
+            <div class="color-swatch" style="background:#8a7d6b" title="Stone"></div>
+            <div class="color-swatch" style="background:#1a1611" title="Noir"></div>
+          </div>
+        </div>
+        <div class="product-card reveal up" data-delay="2">
+          <div class="product-img">
+            <div class="product-img-inner"><span>👗</span></div>
+            <div class="product-overlay"><button class="product-overlay-btn">Quick View</button></div>
+          </div>
+          <div class="product-tag">Dresses</div>
+          <div class="product-name">Silk Midi Dress</div>
+          <div class="product-price">$298</div>
+          <div class="product-colors">
+            <div class="color-swatch" style="background:#c8907a" title="Rose"></div>
+            <div class="color-swatch" style="background:#e0d4c3" title="Ivory"></div>
+            <div class="color-swatch" style="background:#4a3f35" title="Mocha"></div>
+          </div>
+        </div>
+        <div class="product-card reveal up" data-delay="3">
+          <div class="product-img">
+            <div class="product-img-inner"><span>🧥</span></div>
+            <div class="product-overlay"><button class="product-overlay-btn">Quick View</button></div>
+          </div>
+          <div class="product-tag">Outerwear</div>
+          <div class="product-name">Camel Wool Coat</div>
+          <div class="product-price">$485</div>
+          <div class="product-colors">
+            <div class="color-swatch" style="background:#c9a87a" title="Camel"></div>
+            <div class="color-swatch" style="background:#3a3530" title="Charcoal"></div>
+          </div>
+        </div>
+        <div class="product-card reveal up" data-delay="4">
+          <div class="product-img">
+            <div class="product-img-inner"><span>👖</span></div>
+            <div class="product-overlay"><button class="product-overlay-btn">Quick View</button></div>
+          </div>
+          <div class="product-tag">Trousers</div>
+          <div class="product-name">Wide-Leg Trousers</div>
+          <div class="product-price">$218</div>
+          <div class="product-colors">
+            <div class="color-swatch" style="background:#e8e0d5" title="Cream"></div>
+            <div class="color-swatch" style="background:#8a7d6b" title="Stone"></div>
+            <div class="color-swatch" style="background:#1a1611" title="Noir"></div>
+          </div>
+        </div>
+        <div class="product-card reveal up" data-delay="1">
+          <div class="product-img">
+            <div class="product-img-inner"><span>👜</span></div>
+            <div class="product-overlay"><button class="product-overlay-btn">Quick View</button></div>
+          </div>
+          <div class="product-tag">Accessories</div>
+          <div class="product-name">Leather Tote</div>
+          <div class="product-price">$325</div>
+          <div class="product-colors">
+            <div class="color-swatch" style="background:#b89a7a" title="Tan"></div>
+            <div class="color-swatch" style="background:#1a1611" title="Noir"></div>
+          </div>
+        </div>
+        <div class="product-card reveal up" data-delay="2">
+          <div class="product-img">
+            <div class="product-img-inner"><span>👚</span></div>
+            <div class="product-overlay"><button class="product-overlay-btn">Quick View</button></div>
+          </div>
+          <div class="product-tag">Knitwear</div>
+          <div class="product-name">Cashmere Sweater</div>
+          <div class="product-price">$265</div>
+          <div class="product-colors">
+            <div class="color-swatch" style="background:#e0d4c3" title="Ivory"></div>
+            <div class="color-swatch" style="background:#c9b09a" title="Nude"></div>
+            <div class="color-swatch" style="background:#5a4f45" title="Espresso"></div>
+          </div>
+        </div>
+        <div class="product-card reveal up" data-delay="3">
+          <div class="product-img">
+            <div class="product-img-inner"><span>🩱</span></div>
+            <div class="product-overlay"><button class="product-overlay-btn">Quick View</button></div>
+          </div>
+          <div class="product-tag">Dresses</div>
+          <div class="product-name">Linen Slip Dress</div>
+          <div class="product-price">$178</div>
+          <div class="product-colors">
+            <div class="color-swatch" style="background:#f0e8dc" title="Ecru"></div>
+            <div class="color-swatch" style="background:#c8907a" title="Terracotta"></div>
+          </div>
+        </div>
+        <div class="product-card reveal up" data-delay="4">
+          <div class="product-img">
+            <div class="product-img-inner"><span>🧣</span></div>
+            <div class="product-overlay"><button class="product-overlay-btn">Quick View</button></div>
+          </div>
+          <div class="product-tag">Accessories</div>
+          <div class="product-name">Silk Scarf</div>
+          <div class="product-price">$92</div>
+          <div class="product-colors">
+            <div class="color-swatch" style="background:#c8907a" title="Rose"></div>
+            <div class="color-swatch" style="background:#8ab5c8" title="Blue"></div>
+            <div class="color-swatch" style="background:#c9a87a" title="Gold"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==============================
+       GALLERY / CAROUSEL
+  ============================== -->
+  <section id="gallery" class="section">
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px">
+        <div class="reveal left">
+          <span class="label">Lookbook</span>
+          <h2 class="title" style="color:var(--cream)">The Art of <em>Dressing Well</em></h2>
+        </div>
+        <p style="color:rgba(255,255,255,0.45);font-size:0.85rem;max-width:300px" class="reveal right">
+          A visual journey through our Spring 2026 campaign — shot in the south of France.
+        </p>
+      </div>
+      <div class="carousel-wrap reveal up">
+        <div class="carousel-track-outer">
+          <div class="carousel-track" id="galleryTrack">
+            <div class="carousel-slide">
+              <div class="slide-bg slide-bg-1"><span>👗</span></div>
+              <div class="slide-label"><small>Look 01</small><p>The Evening Silhouette</p></div>
+            </div>
+            <div class="carousel-slide">
+              <div class="slide-bg slide-bg-2"><span>🧥</span></div>
+              <div class="slide-label"><small>Look 02</small><p>Coastal Morning</p></div>
+            </div>
+            <div class="carousel-slide">
+              <div class="slide-bg slide-bg-3"><span>👚</span></div>
+              <div class="slide-label"><small>Look 03</small><p>Garden Affair</p></div>
+            </div>
+            <div class="carousel-slide">
+              <div class="slide-bg slide-bg-4"><span>👜</span></div>
+              <div class="slide-label"><small>Look 04</small><p>The Market Edit</p></div>
+            </div>
+            <div class="carousel-slide">
+              <div class="slide-bg slide-bg-5"><span>🩱</span></div>
+              <div class="slide-label"><small>Look 05</small><p>Riviera Afternoons</p></div>
+            </div>
+            <div class="carousel-slide">
+              <div class="slide-bg slide-bg-6"><span>🧣</span></div>
+              <div class="slide-label"><small>Look 06</small><p>Dusk Stroll</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-controls">
+          <div class="c-dots" id="galleryDots"></div>
+          <button class="c-btn" id="gPrev" aria-label="Previous">‹</button>
+          <button class="c-btn" id="gNext" aria-label="Next">›</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==============================
+       TESTIMONIALS
+  ============================== -->
+  <section id="testimonials" class="section">
+    <div class="container">
+      <div class="testimonials-head reveal up">
+        <span class="label">Client Love</span>
+        <h2 class="title">Worn & <em>adored</em></h2>
+        <p class="subtitle">Our pieces are made to be felt, not just seen. Here's what our community says.</p>
+      </div>
+      <div class="testimonials-grid">
+        <div class="testi-card reveal up" data-delay="1">
+          <span class="testi-quote">"</span>
+          <p class="testi-text">I purchased the Silk Midi Dress for a wedding and received more compliments than the bride. The fabric is extraordinary — it moves like water.</p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:linear-gradient(135deg,#c8907a,#e0b4a0)">C</div>
+            <div>
+              <div class="testi-stars">★★★★★</div>
+              <div class="testi-name">Claire Beaumont</div>
+              <div class="testi-role">Paris, France</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card reveal up" data-delay="2">
+          <span class="testi-quote">"</span>
+          <p class="testi-text">Tona linah has completely transformed how I think about my wardrobe. I now buy less but wear each piece constantly. The Wide-Leg Trousers are perfection.</p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:linear-gradient(135deg,#c9a87a,#e0c49a)">S</div>
+            <div>
+              <div class="testi-stars">★★★★★</div>
+              <div class="testi-name">Sofia Lindqvist</div>
+              <div class="testi-role">Stockholm, Sweden</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card reveal up" data-delay="3">
+          <span class="testi-quote">"</span>
+          <p class="testi-text">The quality is unlike anything I've found at this price point. The Cashmere Sweater has been washed 30 times and still looks brand new. Worth every cent.</p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:linear-gradient(135deg,#8a9db0,#a8bfcc)">M</div>
+            <div>
+              <div class="testi-stars">★★★★★</div>
+              <div class="testi-name">Maya Chen</div>
+              <div class="testi-role">New York, USA</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==============================
+       CONTACT
+  ============================== -->
+  <section id="contact" class="section">
+    <div class="container">
+      <div class="contact-grid">
+        <div class="contact-info reveal left">
+          <span class="label">Visit Us</span>
+          <h2 class="title">Let's find your<br><em>perfect piece</em></h2>
+          <span class="divider"></span>
+          <p class="subtitle">
+            Book a private styling appointment or simply drop by. Our team is here to help you build a wardrobe you'll love for years.
+          </p>
+          <div class="contact-details">
+            <div class="contact-detail">
+              <div class="cd-icon">📍</div>
+              <div>
+                <div class="cd-label">Boutique Address</div>
+                <div class="cd-value">14 Rue du Faubourg Saint-Honoré<br>Kigali, 75008, Rwanda</div>
+              </div>
+            </div>
+            <div class="contact-detail">
+              <div class="cd-icon">🕐</div>
+              <div>
+                <div class="cd-label">Opening Hours</div>
+                <div class="cd-value">Mon–Sat: 10:00 – 19:00<br>Sun: 12:00 – 17:00</div>
+              </div>
+            </div>
+            <div class="contact-detail">
+              <div class="cd-icon">📧</div>
+              <div>
+                <div class="cd-label">Email</div>
+                <div class="cd-value">hello@tonalina.com</div>
+              </div>
+            </div>
+            <div class="contact-detail">
+              <div class="cd-icon">📞</div>
+              <div>
+                <div class="cd-label">Phone</div>
+                <div class="cd-value">+33 1 42 00 00 00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-wrap reveal right">
+          <p class="form-heading">Send us a message</p>
+          <form id="contactForm" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="fName">First Name *</label>
+                <input type="text" id="fName" placeholder="Isabelle" />
+                <span class="field-err" id="fNameErr">Please enter your first name.</span>
+              </div>
+              <div class="form-group">
+                <label for="lName">Last Name *</label>
+                <input type="text" id="lName" placeholder="Dupont" />
+                <span class="field-err" id="lNameErr">Please enter your last name.</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="email">Email Address *</label>
+              <input type="email" id="email" placeholder="isabelle@email.com" />
+              <span class="field-err" id="emailErr">Please enter a valid email.</span>
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone Number</label>
+              <input type="tel" id="phone" placeholder="+33 6 00 00 00 00" />
+              <span class="field-err" id="phoneErr">Please enter a valid phone number.</span>
+            </div>
+            <div class="form-group">
+              <label for="interest">I'm Interested In</label>
+              <select id="interest">
+                <option value="">Select…</option>
+                <option>Tops & Blouses</option>
+                <option>Dresses</option>
+                <option>Outerwear</option>
+                <option>Trousers</option>
+                <option>Accessories</option>
+                <option>Private Styling Session</option>
+                <option>Gift Consultation</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="message">Your Message *</label>
+              <textarea id="message" placeholder="Tell us how we can help you…"></textarea>
+              <span class="field-err" id="msgErr">Please write a message (min. 10 characters).</span>
+            </div>
+            <button type="submit" class="btn btn-dark form-submit">Send Message</button>
+          </form>
+          <div class="form-success" id="formSuccess">
+            ✦ &nbsp; Thank you for reaching out.🤏🏾<br>
+            <span style="font-size:0.9rem;color:var(--muted);font-family:var(--body)">We'll be in touch within one business day.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==============================
+       FOOTER
+  ============================== -->
+  <footer>
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="nav-logo">Tona linah🎀</div>
+          <p>Curated clothing for women who value quality, sustainability, and enduring style.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Shop</h4>
+          <ul>
+            <li><a href="#products">New Arrivals</a></li>
+            <li><a href="#products">Dresses</a></li>
+            <li><a href="#products">Tops & Blouses</a></li>
+            <li><a href="#products">Outerwear</a></li>
+            <li><a href="#products">Accessories</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#about">Our Story</a></li>
+            <li><a href="#gallery">Lookbook</a></li>
+            <li><a href="#testimonials">Reviews</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Help</h4>
+          <ul>
+            <li><a href="#contact">Size Guide</a></li>
+            <li><a href="#contact">Shipping & Returns</a></li>
+            <li><a href="#contact">Care Guide</a></li>
+            <li><a href="#contact">Sustainability</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 Tona linah🌸. All rights reserved.</p>
+        <p>Kigali · New York · London</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to top -->
+  <button id="btt" aria-label="Back to top">↑</button>
+
+
+  <!-- ==============================
+       JAVASCRIPT
+  ============================== -->
+  <script>
+    /* ──────────────────────────────────────────
+       1. CUSTOM CURSOR
+    ────────────────────────────────────────── */
+    const cursor     = document.getElementById('cursor');
+    const cursorRing = document.getElementById('cursorRing');
+    let cx = 0, cy = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      cx = e.clientX; cy = e.clientY;
+      cursor.style.left     = cx + 'px';
+      cursor.style.top      = cy + 'px';
+    });
+
+    // Ring follows with slight lag
+    function animateRing() {
+      rx += (cx - rx) * 0.12;
+      ry += (cy - ry) * 0.12;
+      cursorRing.style.left = rx + 'px';
+      cursorRing.style.top  = ry + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    /* ──────────────────────────────────────────
+       2. NAVBAR – scroll effect & active link
+    ────────────────────────────────────────── */
+    const navbar   = document.getElementById('navbar');
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-links a');
+
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+
+      // Active link
+      let current = '';
+      sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 120) current = s.id;
+      });
+      navLinks.forEach(a => {
+        a.classList.remove('active');
+        if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+      });
+
+      // Back to top
+      document.getElementById('btt').classList.toggle('show', window.scrollY > 500);
+    });
+
+    /* ──────────────────────────────────────────
+       3. HAMBURGER MENU
+    ────────────────────────────────────────── */
+    const hamburger = document.getElementById('hamburger');
+    const mobileNav = document.getElementById('mobileNav');
+
+    function openMenu(open) {
+      hamburger.classList.toggle('open', open);
+      mobileNav.classList.toggle('open', open);
+      hamburger.setAttribute('aria-expanded', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+
+    hamburger.addEventListener('click', () => openMenu(!mobileNav.classList.contains('open')));
+    document.getElementById('mobileClose').addEventListener('click', () => openMenu(false));
+    document.querySelectorAll('.mob-link').forEach(l => l.addEventListener('click', () => openMenu(false)));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') openMenu(false); });
+
+    /* ──────────────────────────────────────────
+       4. SCROLL REVEAL ANIMATIONS
+       Uses IntersectionObserver API
+    ────────────────────────────────────────── */
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    /* ──────────────────────────────────────────
+       5. GALLERY CAROUSEL (Lookbook)
+       Supports: buttons, dots, auto-play, touch swipe
+    ────────────────────────────────────────── */
+    (function initCarousel() {
+      const track    = document.getElementById('galleryTrack');
+      const slides   = track.querySelectorAll('.carousel-slide');
+      const dotsWrap = document.getElementById('galleryDots');
+      const prevBtn  = document.getElementById('gPrev');
+      const nextBtn  = document.getElementById('gNext');
+
+      let current   = 0;
+      let autoTimer = null;
+
+      // Calculate how many slides are visible at once
+      function slidesVisible() {
+        if (window.innerWidth <= 480) return 1;
+        if (window.innerWidth <= 900) return 2;
+        return 3;
+      }
+
+      // Calculate slide width + gap
+      function getSlideWidth() {
+        const outer      = track.parentElement;
+        const visible    = slidesVisible();
+        const gap        = visible > 1 ? 24 : 0;
+        return (outer.clientWidth - gap * (visible - 1)) / visible + (visible > 1 ? gap : 0);
+      }
+
+      // Build dots (one per possible "page")
+      function totalPages() { return slides.length - slidesVisible() + 1; }
+
+      function buildDots() {
+        dotsWrap.innerHTML = '';
+        const pages = totalPages();
+        for (let i = 0; i < pages; i++) {
+          const d = document.createElement('button');
+          d.className = 'c-dot' + (i === 0 ? ' active' : '');
+          d.setAttribute('aria-label', `Go to slide ${i + 1}`);
+          d.addEventListener('click', () => { goTo(i); resetAuto(); });
+          dotsWrap.appendChild(d);
+        }
+      }
+
+      function updateDots() {
+        dotsWrap.querySelectorAll('.c-dot').forEach((d, i) => d.classList.toggle('active', i === current));
+      }
+
+      function goTo(index) {
+        const pages = totalPages();
+        current = Math.max(0, Math.min(index, pages - 1));
+        track.style.transform = `translateX(-${current * getSlideWidth()}px)`;
+        updateDots();
+      }
+
+      prevBtn.addEventListener('click', () => { goTo(current - 1); resetAuto(); });
+      nextBtn.addEventListener('click', () => { goTo(current + 1); resetAuto(); });
+
+      function startAuto() { autoTimer = setInterval(() => goTo(current + 1 < totalPages() ? current + 1 : 0), 4500); }
+      function resetAuto() { clearInterval(autoTimer); startAuto(); }
+
+      // Touch swipe
+      let touchX = 0;
+      track.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; });
+      track.addEventListener('touchend', e => {
+        const diff = touchX - e.changedTouches[0].clientX;
+        if (Math.abs(diff) > 50) { diff > 0 ? goTo(current + 1) : goTo(current - 1); resetAuto(); }
+      });
+
+      // Keyboard navigation
+      document.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') { goTo(current + 1); resetAuto(); }
+        if (e.key === 'ArrowLeft')  { goTo(current - 1); resetAuto(); }
+      });
+
+      // On resize, recalculate
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => { buildDots(); goTo(0); }, 200);
+      });
+
+      buildDots();
+      startAuto();
+    })();
+
+    /* ──────────────────────────────────────────
+       6. CONTACT FORM VALIDATION
+       Validates: required fields, email format,
+       phone format (optional), message length
+    ────────────────────────────────────────── */
+    (function initForm() {
+      const form = document.getElementById('contactForm');
+      const success = document.getElementById('formSuccess');
+
+      function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+      function isValidPhone(v) { return v === '' || /^[\d\s+\-().]{7,15}$/.test(v); }
+
+      function setError(inputId, errId, isError) {
+        document.getElementById(inputId).classList.toggle('error', isError);
+        document.getElementById(errId).classList.toggle('show', isError);
+      }
+
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        let ok = true;
+
+        const fName = document.getElementById('fName').value.trim();
+        const lName = document.getElementById('lName').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const msg   = document.getElementById('message').value.trim();
+
+        if (!fName) { setError('fName', 'fNameErr', true); ok = false; }
+        else          setError('fName', 'fNameErr', false);
+
+        if (!lName) { setError('lName', 'lNameErr', true); ok = false; }
+        else          setError('lName', 'lNameErr', false);
+
+        if (!isValidEmail(email)) { setError('email', 'emailErr', true); ok = false; }
+        else                        setError('email', 'emailErr', false);
+
+        if (!isValidPhone(phone)) { setError('phone', 'phoneErr', true); ok = false; }
+        else                        setError('phone', 'phoneErr', false);
+
+        if (msg.length < 10) { setError('message', 'msgErr', true); ok = false; }
+        else                   setError('message', 'msgErr', false);
+
+        if (ok) {
+          form.style.display = 'none';
+          success.classList.add('show');
+        }
+      });
+
+      // Live: clear errors on input
+      ['fName','lName','email','phone','message'].forEach(id => {
+        const errId = id === 'message' ? 'msgErr' : id + 'Err';
+        document.getElementById(id).addEventListener('input', () => {
+          if (document.getElementById(id).value.trim().length > 0) {
+            setError(id, errId, false);
+          }
+        });
+      });
+    })();
+
+    /* ──────────────────────────────────────────
+       7. BACK TO TOP
+    ────────────────────────────────────────── */
+    document.getElementById('btt').addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    /* ──────────────────────────────────────────
+       8. SMOOTH SCROLL (anchor fallback)
+    ────────────────────────────────────────── */
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', function(e) {
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
